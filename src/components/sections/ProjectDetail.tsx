@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { motion } from "framer-motion";
 import type { Project } from "@/data/content";
 
@@ -14,6 +15,30 @@ export function ProjectDetail({ project, panelId }: { project: Project; panelId:
       className="overflow-hidden"
     >
       <div className="grid gap-8 border-t border-bg/15 py-8 sm:grid-cols-2">
+        {project.gallery && project.gallery.length > 0 && (
+          <div className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
+            {project.gallery.map((shot, i) => (
+              <div
+                key={shot.src}
+                className={`relative aspect-video overflow-hidden border border-bg/15 ${
+                  i === 0 && project.gallery && project.gallery.length > 2 ? "sm:col-span-2" : ""
+                }`}
+              >
+                <Image
+                  src={shot.src}
+                  alt={shot.alt}
+                  fill
+                  sizes={
+                    i === 0 && project.gallery && project.gallery.length > 2
+                      ? "(max-width: 640px) 92vw, 960px"
+                      : "(max-width: 640px) 92vw, 480px"
+                  }
+                  className="object-cover object-top"
+                />
+              </div>
+            ))}
+          </div>
+        )}
         <div>
           <h4 className="font-label text-xs tracking-[0.2em] text-accent">PROBLEM</h4>
           <p className="mt-3 text-sm leading-relaxed text-bg/75">{project.problem}</p>
@@ -45,6 +70,8 @@ export function ProjectDetail({ project, panelId }: { project: Project; panelId:
           {project.liveHref && (
             <a
               href={project.liveHref}
+              target="_blank"
+              rel="noopener noreferrer"
               data-cursor-hover
               className="font-label text-xs tracking-widest text-bg underline decoration-bg/30 underline-offset-4 hover:text-accent hover:decoration-accent"
             >
@@ -54,6 +81,8 @@ export function ProjectDetail({ project, panelId }: { project: Project; panelId:
           {project.repoHref && (
             <a
               href={project.repoHref}
+              target="_blank"
+              rel="noopener noreferrer"
               data-cursor-hover
               className="font-label text-xs tracking-widest text-bg underline decoration-bg/30 underline-offset-4 hover:text-accent hover:decoration-accent"
             >

@@ -16,6 +16,8 @@ export interface Project {
   tradeoffs: string;
   outcome: string;
   tech: string[];
+  cover: string;
+  gallery?: { src: string; alt: string }[];
   liveHref?: string;
   repoHref?: string;
 }
@@ -30,12 +32,23 @@ export interface Social {
   href: string;
 }
 
+export interface Experience {
+  company: string;
+  role: string;
+  dates: string;
+  location: string;
+  product: string;
+  bullets: string[];
+  tech: string[];
+}
+
 export const nav: NavItem[] = [
   { label: "Index", href: "#hero", index: "00" },
   { label: "About", href: "#about", index: "01" },
-  { label: "Work", href: "#work", index: "02" },
-  { label: "Skills", href: "#skills", index: "03" },
-  { label: "Contact", href: "#contact", index: "04" },
+  { label: "Experience", href: "#experience", index: "02" },
+  { label: "Work", href: "#work", index: "03" },
+  { label: "Skills", href: "#skills", index: "04" },
+  { label: "Contact", href: "#contact", index: "05" },
 ];
 
 export const site = {
@@ -43,7 +56,7 @@ export const site = {
     name: "Siddeshwar",
     role: "Full-Stack Developer",
     statement:
-      "I'm a final-year Computer Science student who enjoys building full-stack applications, solving problems, and learning how things work behind the scenes.",
+      "I'm a final-year Computer Science student who enjoys building full-stack applications, understanding system architecture, and learning how things work behind the scenes.",
     location: "Bengaluru, India",
     availability: "Open to internship & full-time SDE roles",
   },
@@ -55,17 +68,32 @@ export const site = {
     heading: "I like the layer where networking theory turns into working code.",
     paragraphs: [
       "I'm a Computer Science student at Presidency University, Bangalore, specializing in Networks — but most of what I actually build lives a layer up from OSI diagrams: React front ends, REST APIs, and the databases underneath them.",
-      "At Plentra Technologies I built and debugged a real-time anonymous chat feature for a student marketplace, which is where I got properly interested in the stuff that breaks under concurrency — race conditions, retries, the gap between 'works in the demo' and 'works under load'.",
-      "That's the itch behind SeatWise: a restaurant booking system I built specifically to prove a table can't be double-booked, with pessimistic locking, tenant isolation, and 20 concurrent requests thrown at real Postgres until exactly one ever wins.",
+      "SeatWise came next: a restaurant booking system I built specifically to prove a table can't be double-booked, with pessimistic locking, tenant isolation, and 20 concurrent requests thrown at real Postgres until exactly one ever wins.",
       "Outside of coursework, I've worked through 250+ DSA problems on LeetCode and CodeChef, and led a team into the top 10 of 150 at CodeFury 7.0.",
     ],
     traits: [
-      "Networks-minded, full-stack in practice",
-      "Tests for concurrency, not just the happy path",
-      "250+ DSA problems solved",
-      "Ships, then hardens",
+      "I start by understanding the problem",
+      "I build across the stack, from frontend to backend",
+      "I think through test cases, not just the happy path",
+      "I work on scalability and the maturity of the product",
+      "I ship first, then test, improve, and refine",
     ],
   },
+  experience: [
+    {
+      company: "Plentra Technologies Pvt. Ltd.",
+      role: "Application Development Intern, Frontend",
+      dates: "Jul 2025 – Sep 2025",
+      location: "Remote",
+      product: "KollegeKit — student marketplace for new and secondhand goods",
+      bullets: [
+        "Developed responsive, reusable React.js UI components for the marketplace.",
+        "Built and debugged an anonymous real-time chat feature using React Hooks and REST API integration, so students could message without exposing identity.",
+        "Collaborated with a cross-functional team on feature planning, Git workflows, code reviews, testing, and debugging to improve UI reliability.",
+      ],
+      tech: ["React.js", "React Hooks", "REST APIs", "Git"],
+    },
+  ] satisfies Experience[],
   projects: [
     {
       id: "seatwise",
@@ -98,6 +126,30 @@ export const site = {
         "OpenAI API",
         "Docker Compose",
       ],
+      cover: "/project-photos/seatwise/cover.webp",
+      gallery: [
+        {
+          src: "/project-photos/seatwise/landing.webp",
+          alt: "SeatWise guest-facing landing page",
+        },
+        {
+          src: "/project-photos/seatwise/search.webp",
+          alt: "SeatWise discover page — guest search and filters for tonight's tables",
+        },
+        {
+          src: "/project-photos/seatwise/console-book.webp",
+          alt: "SeatWise owner console — tonight’s book with no-show risk scoring",
+        },
+        {
+          src: "/project-photos/seatwise/console-overbooking.webp",
+          alt: "SeatWise owner console — overbooking recommendations by slot",
+        },
+        {
+          src: "/project-photos/seatwise/console-floor.webp",
+          alt: "SeatWise owner console — floor plan and waitlist seating",
+        },
+      ],
+      repoHref: "https://github.com/siddxwar04/SeatWise",
     },
     {
       id: "cohabify",
@@ -109,16 +161,28 @@ export const site = {
         "Shared households run on ad hoc spreadsheets and group-chat IOUs — expenses get split unevenly, chores get forgotten, and nobody has a clear picture of who actually owes what.",
       role: "Solo build, end to end.",
       decisions: [
-        "Zustand for persistent client-side state instead of Redux — enough to survive reloads without the boilerplate a household-scale app doesn't need.",
-        "Settlement suggestions computed from a single shared expense/chore state rather than per-view, so balances stay consistent everywhere they're shown.",
-        "Recharts for spending insights, and React Router to split expenses, chores, pantry, and settlements into distinct flows instead of one overloaded dashboard.",
+        "A minimum-cash-flow settlement algorithm for 'Settle Up' — split members into debtors and creditors by net balance, then greedily match the biggest debtor against the biggest creditor until both are paid off, so five housemates who owe each other in a circle end up with a handful of payments instead of everyone paying everyone.",
+        "Zustand with a persisted, versioned store instead of a backend — house data lives entirely in localStorage, with migrate/merge logic so a schema change in a later update doesn't wipe out someone's existing ledger.",
+        "Recharts for spending breakdowns, and React Router to keep expenses, chores, pantry, and settlements as separate flows instead of one dashboard trying to do everything.",
       ],
       tradeoffs:
-        "Keeping balance and settlement logic entirely client-side keeps the app fast and simple, but means that logic isn't shared with a backend — a reasonable trade for a household tool, less so if it needed to scale beyond one group's devices.",
+        "Keeping balances and the settlement math entirely client-side keeps the app fast and dependency-free, but there's no backend behind it — nothing syncs across devices, and the versioned localStorage store carries the full weight of not losing anyone's data across an update.",
       outcome:
-        "Live and handling expense-splitting, weekly chore rotation, pantry lists, and settlement suggestions with live balance calculations for real households.",
+        "Live and handling expense-splitting, chore rotation, a shared pantry list, and a settle-up flow that collapses a household's tangled IOUs into the fewest payments needed to zero everyone out.",
       tech: ["React", "JavaScript", "Tailwind CSS", "Zustand", "React Router", "Recharts", "Framer Motion"],
+      cover: "/project-photos/cohabify/cover.webp",
+      gallery: [
+        {
+          src: "/project-photos/cohabify/home.webp",
+          alt: "Cohabify house dashboard with balances, ledger, and chores",
+        },
+        {
+          src: "/project-photos/cohabify/landing.webp",
+          alt: "Cohabify marketing landing for shared living",
+        },
+      ],
       liveHref: "https://cohabify-iota.vercel.app",
+      repoHref: "https://github.com/siddxwar04/cohabify",
     },
     {
       id: "nexara",
@@ -131,13 +195,24 @@ export const site = {
       role: "Solo build, end to end.",
       decisions: [
         "React Native with Expo and TypeScript, exported to web from the same codebase instead of maintaining separate mobile and web clients.",
-        "Supabase as the backend, including a scheduled 'weekly-reset' function that handles recurring task and habit resets server-side instead of relying on client-side timers.",
+        "A pg_cron-triggered Supabase edge function that runs every Monday at 00:00 UTC: it pulls the week's study minutes, ranks each user against their friend group, hands out a title — anywhere from 'Study Spark' up to 'Scholar Supreme' — plus XP, sends a push notification through Expo, and zeroes the counters for the new week. All of it server-side, so the leaderboard resets whether or not anyone has the app open.",
       ],
       tradeoffs:
-        "Building on Expo's managed workflow trades some native-module flexibility for shipping one codebase to both mobile and web.",
+        "Running the weekly ranking entirely in UTC keeps the cron logic simple and avoids per-user timezone bugs, but it means the reset boundary doesn't line up with midnight for anyone outside UTC — fine for a personal project, not something I'd ship as-is for a global user base.",
       outcome:
-        "Deployed as a live web app on Vercel alongside the Expo mobile build, with recurring resets handled automatically by a scheduled Supabase function.",
+        "Deployed as a live web app on Vercel alongside the Expo mobile build, with the Monday reset, friend-group leaderboard, and titles running automatically without needing anyone to trigger them.",
       tech: ["React Native", "Expo", "TypeScript", "Supabase"],
+      cover: "/project-photos/nexara/cover.webp",
+      gallery: [
+        {
+          src: "/project-photos/nexara/home.webp",
+          alt: "Nexara home dashboard with today’s focus and habits",
+        },
+        {
+          src: "/project-photos/nexara/focus.webp",
+          alt: "Nexara Pomodoro focus timer",
+        },
+      ],
       liveHref: "https://nexara-siddesh2.vercel.app",
       repoHref: "https://github.com/siddxwar04/Productivity_Tool",
     },

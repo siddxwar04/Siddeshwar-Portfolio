@@ -50,9 +50,9 @@ export function ProjectIndex({ projects }: { projects: Project[] }) {
             exit={{ opacity: 0, scale: 0.9 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             style={{ top: springY, translateY: "-50%" }}
-            className="pointer-events-none absolute right-8 z-10 hidden h-64 w-80 lg:block"
+            className="pointer-events-none absolute right-8 z-10 hidden w-96 aspect-video border border-bg/15 lg:block"
           >
-            <ProjectPoster project={hovered} className="h-full w-full" />
+            <ProjectPoster project={hovered} decorative className="h-full w-full" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -102,8 +102,35 @@ function ProjectItem({
 
       <p className="mt-3 max-w-xl text-base leading-relaxed text-bg/60">{project.tagline}</p>
 
-      <div className="mt-4 lg:hidden">
-        <ProjectPoster project={project} className="h-40 w-full" />
+      {(project.liveHref || project.repoHref) && (
+        <div className="mt-3 flex gap-6">
+          {project.liveHref && (
+            <a
+              href={project.liveHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor-hover
+              className="font-label text-xs tracking-widest text-bg/70 underline decoration-bg/25 underline-offset-4 hover:text-accent hover:decoration-accent"
+            >
+              LIVE
+            </a>
+          )}
+          {project.repoHref && (
+            <a
+              href={project.repoHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor-hover
+              className="font-label text-xs tracking-widest text-bg/70 underline decoration-bg/25 underline-offset-4 hover:text-accent hover:decoration-accent"
+            >
+              REPO
+            </a>
+          )}
+        </div>
+      )}
+
+      <div className="mt-4 border border-bg/15 lg:hidden">
+        <ProjectPoster project={project} className="aspect-video w-full" />
       </div>
 
       <ul className="mt-4 flex flex-wrap gap-2" aria-label="Technologies used">

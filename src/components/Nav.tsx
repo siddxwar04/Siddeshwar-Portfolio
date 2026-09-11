@@ -14,7 +14,7 @@ export function Nav() {
         <a
           href="#hero"
           onClick={() => setOpen(false)}
-          className="font-label text-xs tracking-widest text-ink"
+          className="rounded-full border border-ink/20 bg-bg px-4 py-2 font-label text-[10px] tracking-widest text-ink"
           data-cursor-hover
         >
           {site.hero.name.toUpperCase()}

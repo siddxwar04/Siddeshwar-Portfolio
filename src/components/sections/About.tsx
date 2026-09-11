@@ -1,5 +1,5 @@
 import { Reveal } from "@/components/Reveal";
-import { Marquee } from "@/components/Marquee";
+import { CenteredMarquee } from "@/components/CenteredMarquee";
 import { site } from "@/data/content";
 
 export function About() {
@@ -46,17 +46,7 @@ export function About() {
       </div>
 
       <div className="mt-20 border-t border-ink/10 py-6">
-        <Marquee>
-          {site.about.traits.map((trait) => (
-            <span
-              key={trait}
-              className="mx-6 flex items-center gap-6 font-display text-3xl text-ink/25 lg:text-4xl"
-            >
-              {trait}
-              <span className="h-2 w-2 rounded-full bg-accent/60" />
-            </span>
-          ))}
-        </Marquee>
+        <CenteredMarquee items={site.about.traits} />
       </div>
     </section>
   );
