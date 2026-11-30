@@ -1,12 +1,12 @@
 import { Reveal } from "@/components/Reveal";
-import { site } from "@/data/content";
+import { sectionLabel, site } from "@/data/content";
 
 export function About() {
   return (
     <section id="about" className="scene-light border-t border-ink/10 px-6 py-24 lg:px-12 lg:py-32">
       <div className="mx-auto max-w-6xl">
         <Reveal>
-          <p className="font-label text-xs tracking-[0.3em] text-accent">01 — ABOUT</p>
+          <p className="font-label text-xs tracking-[0.3em] text-accent-ink">{sectionLabel("#about")}</p>
         </Reveal>
 
         <Reveal delay={0.05}>
@@ -25,20 +25,26 @@ export function About() {
           </div>
 
           <Reveal delay={0.2}>
-            <div className="flex h-full flex-col justify-between gap-8 border border-ink/10 bg-bg-alt p-8">
-              <p className="font-label text-xs tracking-[0.2em] text-ink-soft">
-                HOW I WORK
-              </p>
-              <ul className="space-y-4">
+            <div className="border-t border-ink/15">
+              <p className="pt-5 font-label text-xs tracking-[0.2em] text-ink-soft">HOW I WORK</p>
+              <ol className="mt-2">
                 {site.about.traits.map((trait, i) => (
-                  <li key={trait} className="flex items-baseline gap-4 font-display text-2xl">
-                    <span className="font-label text-sm text-accent">
+                  <li
+                    key={trait.title}
+                    className="grid grid-cols-[2.25rem_1fr] gap-x-2 border-b border-ink/10 py-5 last:border-b-0"
+                  >
+                    <span className="pt-1.5 font-label text-xs text-accent-ink" aria-hidden="true">
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    {trait}
+                    <div>
+                      <p className="font-display text-2xl leading-tight font-medium tracking-tight">
+                        {trait.title}
+                      </p>
+                      <p className="mt-2 text-base leading-relaxed text-ink-soft">{trait.proof}</p>
+                    </div>
                   </li>
                 ))}
-              </ul>
+              </ol>
             </div>
           </Reveal>
         </div>

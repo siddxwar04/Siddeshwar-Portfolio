@@ -18,7 +18,7 @@ export function DemoPlayer({ demo, title }: { demo: Demo; title: string }) {
   ];
 
   return (
-    <figure className="sm:col-span-2">
+    <figure className="sm:col-span-2 lg:col-span-1">
       <video
         key={active.src}
         src={active.src}
@@ -42,9 +42,8 @@ export function DemoPlayer({ demo, title }: { demo: Demo; title: string }) {
                 type="button"
                 onClick={() => setMode(o.id)}
                 aria-pressed={mode === o.id}
-                data-cursor-hover
-                className={`underline-offset-4 transition-colors hover:text-accent ${
-                  mode === o.id ? "text-accent underline decoration-accent" : "text-bg/50"
+                className={`inline-flex min-h-11 items-center underline-offset-4 transition-colors hover:text-accent ${
+                  mode === o.id ? "text-accent underline decoration-accent" : "text-bg/65"
                 }`}
               >
                 {o.text} — {o.duration}
@@ -52,9 +51,9 @@ export function DemoPlayer({ demo, title }: { demo: Demo; title: string }) {
             ))}
           </div>
         ) : (
-          <span className="text-bg/50">DEMO — {demo.duration}</span>
+          <span className="text-bg/65">DEMO — {demo.duration}</span>
         )}
-        <span className="text-bg/40">WITH SOUND & CAPTIONS</span>
+        <span className="text-bg/60">WITH SOUND & CAPTIONS</span>
       </figcaption>
     </figure>
   );

@@ -1,98 +1,104 @@
 import Image from "next/image";
-import { motion } from "framer-motion";
 import type { Project } from "@/data/content";
+import { Reveal } from "@/components/Reveal";
+import { CauseLineFlow } from "@/components/diagrams/CauseLineFlow";
+import { RaceDemo } from "@/components/diagrams/RaceDemo";
 import { DemoPlayer } from "@/components/sections/DemoPlayer";
+import { stagger } from "@/lib/motion";
 
+const heading = "font-label text-xs tracking-[0.2em] text-accent";
+const body = "mt-3 max-w-[68ch] text-base leading-relaxed text-bg/80";
+
+/** Thumbnail columns from the lg breakpoint up, by number of screenshots. */
+const GALLERY_COLUMNS: Record<number, string> = {
+  3: "lg:grid-cols-3",
+  4: "lg:grid-cols-4",
+};
+
+/**
+ * The open case study, proof first: the animated explainer, the demo, then the reasoning,
+ * with screenshots last. It appears at full height straight away and its blocks fade up in
+ * sequence (`.stagger-in`, transform and opacity only). Animating the height of a panel
+ * this tall would force layout on every frame.
+ */
 export function ProjectDetail({ project, panelId }: { project: Project; panelId: string }) {
+  const gallery = project.gallery ?? [];
+
   return (
-    <motion.div
-      id={panelId}
-      role="region"
-      aria-label={`${project.title} case study`}
-      initial={{ height: 0, opacity: 0 }}
-      animate={{ height: "auto", opacity: 1 }}
-      exit={{ height: 0, opacity: 0 }}
-      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="overflow-hidden"
-    >
-      <div className="grid gap-8 border-t border-bg/15 py-8 sm:grid-cols-2">
+    <div id={panelId} role="region" aria-label={`${project.title} case study`}>
+      <div className="stagger-in grid gap-x-10 gap-y-10 border-t border-bg/15 py-8 sm:grid-cols-2">
+        {project.diagram === "race" && <RaceDemo />}
+        {project.diagram === "flow" && <CauseLineFlow />}
         {project.demo && <DemoPlayer demo={project.demo} title={project.title} />}
-        {project.gallery && project.gallery.length > 0 && (
-          <div className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
-            {project.gallery.map((shot, i) => (
-              <div
-                key={shot.src}
-                className={`relative aspect-video overflow-hidden border border-bg/15 ${
-                  i === 0 && project.gallery && project.gallery.length > 2 ? "sm:col-span-2" : ""
-                }`}
-              >
-                <Image
-                  src={shot.src}
-                  alt={shot.alt}
-                  fill
-                  sizes={
-                    i === 0 && project.gallery && project.gallery.length > 2
-                      ? "(max-width: 640px) 92vw, 960px"
-                      : "(max-width: 640px) 92vw, 480px"
-                  }
-                  className="object-cover object-top"
-                />
-              </div>
-            ))}
+        <div
+          className={`grid content-start gap-10 sm:col-span-2 sm:grid-cols-2 ${
+            project.demo ? "lg:col-span-1 lg:grid-cols-1" : ""
+          }`}
+        >
+          <div>
+            <h4 className={heading}>PROBLEM</h4>
+            <p className={body}>{project.problem}</p>
           </div>
-        )}
-        <div>
-          <h4 className="font-label text-xs tracking-[0.2em] text-accent">PROBLEM</h4>
-          <p className="mt-3 text-sm leading-relaxed text-bg/75">{project.problem}</p>
-        </div>
-        <div>
-          <h4 className="font-label text-xs tracking-[0.2em] text-accent">MY ROLE</h4>
-          <p className="mt-3 text-sm leading-relaxed text-bg/75">{project.role}</p>
+          <div>
+            <h4 className={heading}>MY ROLE</h4>
+            <p className={body}>{project.role}</p>
+          </div>
         </div>
         <div className="sm:col-span-2">
-          <h4 className="font-label text-xs tracking-[0.2em] text-accent">KEY DECISIONS</h4>
-          <ul className="mt-3 space-y-3">
-            {project.decisions.map((d, i) => (
-              <li key={i} className="flex gap-3 text-sm leading-relaxed text-bg/75">
-                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
-                {d}
+          <h4 className={heading}>KEY DECISIONS</h4>
+          <ul className="mt-5 grid gap-x-10 gap-y-7 lg:grid-cols-2">
+            {project.decisions.map((decision) => (
+              <li key={decision.title} className="border-t border-bg/15 pt-4">
+                <p className="font-display text-xl leading-tight font-medium tracking-tight text-bg">
+                  {decision.title}
+                </p>
+                <p className="mt-2 max-w-[68ch] text-base leading-relaxed text-bg/80">
+                  {decision.body}
+                </p>
               </li>
             ))}
           </ul>
         </div>
         <div>
-          <h4 className="font-label text-xs tracking-[0.2em] text-accent">TRADE-OFFS</h4>
-          <p className="mt-3 text-sm leading-relaxed text-bg/75">{project.tradeoffs}</p>
+          <h4 className={heading}>TRADE-OFFS</h4>
+          <p className={body}>{project.tradeoffs}</p>
         </div>
         <div>
-          <h4 className="font-label text-xs tracking-[0.2em] text-accent">OUTCOME</h4>
-          <p className="mt-3 text-sm leading-relaxed text-bg/75">{project.outcome}</p>
+          <h4 className={heading}>OUTCOME</h4>
+          <p className={body}>{project.outcome}</p>
         </div>
-        <div className="flex gap-6 sm:col-span-2">
-          {project.liveHref && (
-            <a
-              href={project.liveHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor-hover
-              className="font-label text-xs tracking-widest text-bg underline decoration-bg/30 underline-offset-4 hover:text-accent hover:decoration-accent"
-            >
-              LIVE
-            </a>
-          )}
-          {project.repoHref && (
-            <a
-              href={project.repoHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor-hover
-              className="font-label text-xs tracking-widest text-bg underline decoration-bg/30 underline-offset-4 hover:text-accent hover:decoration-accent"
-            >
-              REPO
-            </a>
-          )}
-        </div>
+        {gallery.length > 0 && (
+          <div className="sm:col-span-2">
+            <h4 className={heading}>SCREENS</h4>
+            {/* Thumbnails, each opening the full-size screenshot: evidence, not the main event. */}
+            <div className={`mt-4 grid grid-cols-2 gap-3 ${GALLERY_COLUMNS[gallery.length] ?? ""}`}>
+              {gallery.map((shot, i) => (
+                <Reveal
+                  key={shot.src}
+                  delay={i * stagger.base}
+                  className="reveal-img relative aspect-video overflow-hidden border border-bg/15 bg-bg/5"
+                >
+                  <a
+                    href={shot.src}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${shot.alt} (opens full size)`}
+                    className="absolute inset-0"
+                  >
+                    <Image
+                      src={shot.src}
+                      alt=""
+                      fill
+                      sizes="(max-width: 1024px) 46vw, 380px"
+                      className="object-cover object-top brightness-[0.88] transition-[filter] duration-300 hover:brightness-100"
+                    />
+                  </a>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
-    </motion.div>
+    </div>
   );
 }
