@@ -15,7 +15,7 @@ npm run dev        # http://localhost:3000
 | `npm run build` | Production build (also typechecks) |
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint |
-| `npm run typecheck` | `tsc --noEmit` |
+| `npm run typecheck` | Generate Next.js route types, then `tsc --noEmit` |
 
 ## Where things live
 
