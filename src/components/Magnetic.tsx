@@ -1,8 +1,10 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
+import { useMotionValue, useSpring, useReducedMotion } from "framer-motion";
+import * as m from "framer-motion/m";
 import type { ReactNode } from "react";
+import { spring } from "@/lib/motion";
 
 export function Magnetic({
   children,
@@ -17,30 +19,31 @@ export function Magnetic({
   const reduceMotion = useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const springX = useSpring(x, { stiffness: 200, damping: 18, mass: 0.4 });
-  const springY = useSpring(y, { stiffness: 200, damping: 18, mass: 0.4 });
+  const springX = useSpring(x, spring.magnetic);
+  const springY = useSpring(y, spring.magnetic);
 
-  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
-    if (reduceMotion || !ref.current) return;
+  // Mouse only: on touch there is no "leave", so the button would stay pulled off-centre.
+  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (reduceMotion || e.pointerType !== "mouse" || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     x.set((e.clientX - (rect.left + rect.width / 2)) * strength);
     y.set((e.clientY - (rect.top + rect.height / 2)) * strength);
   }
 
-  function handleMouseLeave() {
+  function handlePointerLeave() {
     x.set(0);
     y.set(0);
   }
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       style={{ x: springX, y: springY }}
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
