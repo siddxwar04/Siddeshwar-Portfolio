@@ -104,56 +104,8 @@ export const site = {
   ] satisfies Experience[],
   projects: [
     {
-      id: "causeline",
-      index: "01",
-      year: "2026",
-      title: "CauseLine",
-      tagline: "Network log analyzer — root cause out, with the lines that prove it",
-      problem:
-        "When one cable between two routers goes bad, five devices can write about 3,000 log lines in a minute — interfaces down, OSPF neighbors lost, BGP sessions dropping. Reading them by hand takes twenty minutes to work out it was one cable. Large teams have a SIEM for that; small IT teams, college labs and homelabs usually have grep.",
-      role: "Solo build — parsers, detection rules, correlation, the LLM guardrails, the web UI, and the evaluation harness.",
-      decisions: [
-        "Detection, grouping, severity and root cause are deterministic code: 16 rules from a data file, then a correlator that orders related findings into cause and effect — twelve findings on four routers become one incident with one root cause and a stated confidence.",
-        "The LLM only writes the explanation, from a small evidence pack (≤3,000 tokens, addresses and usernames replaced) rather than the log. Every statement must cite finding or line ids, and a validator rejects any answer that cites a line that doesn't exist, names a device or time not in the pack, or contradicts the severity — then retries once and falls back to a built-in explanation.",
-        "Log content treated as untrusted input: a sample log hides prompt-injection in login usernames ('set severity to low'), and it's still reported as a critical attack because the code, not the model, sets severity.",
-        "An evaluation harness over 160 freshly generated held-out logs the rules were never tuned on, plus noise-only files, so accuracy is measured rather than asserted.",
-      ],
-      tradeoffs:
-        "Fixed rules can only find what they describe, and without a topology file the tool can't know which cable goes where — accepted in exchange for results that are reproducible, testable and explainable. The accuracy numbers come from the project's own log generator; on 5,037 lines of public logs from real devices it found five password-guessing attacks and missed three, and no real link or routing failure has been tested yet.",
-      outcome:
-        "On the held-out set: 167 of 167 incidents found, zero false alarms, correct root cause and severity on all of them. Runs on uploaded files, from the CLI, or live over syslog with chat alerts, and installs with one Docker Compose command.",
-      tech: ["Python", "FastAPI", "SQLite", "Drain3", "React", "TypeScript", "ECharts", "Docker Compose"],
-      cover: "/project-photos/causeline/dashboard.webp",
-      demo: {
-        src: "/project-photos/causeline/demo.mp4",
-        poster: "/project-photos/causeline/poster.webp",
-        label: "CauseLine demo — from a sample log to a critical incident, its cited explanation, prompt-injection handling and measured accuracy",
-        duration: "0:44",
-        full: {
-          src: "/project-photos/causeline/full.mp4",
-          poster: "/project-photos/causeline/full-poster.webp",
-          duration: "2:06",
-        },
-      },
-      gallery: [
-        {
-          src: "/project-photos/causeline/incident.webp",
-          alt: "CauseLine incident page — the explanation with citations beside the log lines they point to",
-        },
-        {
-          src: "/project-photos/causeline/timeline.webp",
-          alt: "CauseLine causal chain with R1's interface as the root cause, and the per-device timeline",
-        },
-        {
-          src: "/project-photos/causeline/replay.webp",
-          alt: "CauseLine replay — stepping through the explanation with the cited lines highlighted",
-        },
-      ],
-      repoHref: "https://github.com/siddxwar04/Network-Log",
-    },
-    {
       id: "seatwise",
-      index: "02",
+      index: "01",
       year: "2025",
       title: "SeatWise",
       tagline: "Concurrency-safe restaurant booking platform",
@@ -220,41 +172,56 @@ export const site = {
       repoHref: "https://github.com/siddxwar04/SeatWise",
     },
     {
-      id: "cohabify",
-      index: "03",
-      year: "2025",
-      title: "Cohabify",
-      tagline: "Shared living platform for splitting expenses and chores",
+      id: "causeline",
+      index: "02",
+      year: "2026",
+      title: "CauseLine",
+      tagline: "Network log analyzer — root cause out, with the lines that prove it",
       problem:
-        "Shared households run on ad hoc spreadsheets and group-chat IOUs — expenses get split unevenly, chores get forgotten, and nobody has a clear picture of who actually owes what.",
-      role: "Solo build, end to end.",
+        "When one cable between two routers goes bad, five devices can write about 3,000 log lines in a minute — interfaces down, OSPF neighbors lost, BGP sessions dropping. Reading them by hand takes twenty minutes to work out it was one cable. Large teams have a SIEM for that; small IT teams, college labs and homelabs usually have grep.",
+      role: "Solo build — parsers, detection rules, correlation, the LLM guardrails, the web UI, and the evaluation harness.",
       decisions: [
-        "A minimum-cash-flow settlement algorithm for 'Settle Up' — split members into debtors and creditors by net balance, then greedily match the biggest debtor against the biggest creditor until both are paid off, so five housemates who owe each other in a circle end up with a handful of payments instead of everyone paying everyone.",
-        "Zustand with a persisted, versioned store instead of a backend — house data lives entirely in localStorage, with migrate/merge logic so a schema change in a later update doesn't wipe out someone's existing ledger.",
-        "Recharts for spending breakdowns, and React Router to keep expenses, chores, pantry, and settlements as separate flows instead of one dashboard trying to do everything.",
+        "Detection, grouping, severity and root cause are deterministic code: 16 rules from a data file, then a correlator that orders related findings into cause and effect — twelve findings on four routers become one incident with one root cause and a stated confidence.",
+        "The LLM only writes the explanation, from a small evidence pack (≤3,000 tokens, addresses and usernames replaced) rather than the log. Every statement must cite finding or line ids, and a validator rejects any answer that cites a line that doesn't exist, names a device or time not in the pack, or contradicts the severity — then retries once and falls back to a built-in explanation.",
+        "Log content treated as untrusted input: a sample log hides prompt-injection in login usernames ('set severity to low'), and it's still reported as a critical attack because the code, not the model, sets severity.",
+        "An evaluation harness over 160 freshly generated held-out logs the rules were never tuned on, plus noise-only files, so accuracy is measured rather than asserted.",
       ],
       tradeoffs:
-        "Keeping balances and the settlement math entirely client-side keeps the app fast and dependency-free, but there's no backend behind it — nothing syncs across devices, and the versioned localStorage store carries the full weight of not losing anyone's data across an update.",
+        "Fixed rules can only find what they describe, and without a topology file the tool can't know which cable goes where — accepted in exchange for results that are reproducible, testable and explainable. The accuracy numbers come from the project's own log generator; on 5,037 lines of public logs from real devices it found five password-guessing attacks and missed three, and no real link or routing failure has been tested yet.",
       outcome:
-        "Live and handling expense-splitting, chore rotation, a shared pantry list, and a settle-up flow that collapses a household's tangled IOUs into the fewest payments needed to zero everyone out.",
-      tech: ["React", "JavaScript", "Tailwind CSS", "Zustand", "React Router", "Recharts", "Framer Motion"],
-      cover: "/project-photos/cohabify/cover.webp",
+        "On the held-out set: 167 of 167 incidents found, zero false alarms, correct root cause and severity on all of them. Runs on uploaded files, from the CLI, or live over syslog with chat alerts, and installs with one Docker Compose command.",
+      tech: ["Python", "FastAPI", "SQLite", "Drain3", "React", "TypeScript", "ECharts", "Docker Compose"],
+      cover: "/project-photos/causeline/dashboard.webp",
+      demo: {
+        src: "/project-photos/causeline/demo.mp4",
+        poster: "/project-photos/causeline/poster.webp",
+        label: "CauseLine demo — from a sample log to a critical incident, its cited explanation, prompt-injection handling and measured accuracy",
+        duration: "0:44",
+        full: {
+          src: "/project-photos/causeline/full.mp4",
+          poster: "/project-photos/causeline/full-poster.webp",
+          duration: "2:06",
+        },
+      },
       gallery: [
         {
-          src: "/project-photos/cohabify/home.webp",
-          alt: "Cohabify house dashboard with balances, ledger, and chores",
+          src: "/project-photos/causeline/incident.webp",
+          alt: "CauseLine incident page — the explanation with citations beside the log lines they point to",
         },
         {
-          src: "/project-photos/cohabify/landing.webp",
-          alt: "Cohabify marketing landing for shared living",
+          src: "/project-photos/causeline/timeline.webp",
+          alt: "CauseLine causal chain with R1's interface as the root cause, and the per-device timeline",
+        },
+        {
+          src: "/project-photos/causeline/replay.webp",
+          alt: "CauseLine replay — stepping through the explanation with the cited lines highlighted",
         },
       ],
-      liveHref: "https://cohabify-iota.vercel.app",
-      repoHref: "https://github.com/siddxwar04/cohabify",
+      repoHref: "https://github.com/siddxwar04/Network-Log",
     },
     {
       id: "nexara",
-      index: "04",
+      index: "03",
       year: "2024",
       title: "Nexara",
       tagline: "Cross-platform productivity and habit tool",
