@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Reveal } from "@/components/Reveal";
 import { SplitReveal } from "@/components/SplitReveal";
-import { Magnetic } from "@/components/Magnetic";
 import { site, nav } from "@/data/content";
 
 const connect = [
@@ -68,15 +67,12 @@ export function Contact() {
             </Reveal>
             <Reveal delay={0.4}>
               <div className="mt-10 flex flex-wrap items-center gap-6">
-                <Magnetic strength={0.25}>
-                  <a
-                    href={`mailto:${site.contact.email}`}
-                    data-cursor-hover
-                    className="text-balance font-display text-2xl font-medium tracking-tight text-bg transition-colors hover:text-accent sm:text-4xl"
-                  >
-                    {site.contact.email}
-                  </a>
-                </Magnetic>
+                <a
+                  href={`mailto:${site.contact.email}`}
+                  className="text-balance font-display text-2xl font-medium tracking-tight text-bg transition-colors hover:text-accent sm:text-4xl"
+                >
+                  {site.contact.email}
+                </a>
                 <button
                   type="button"
                   onClick={handleCopy}

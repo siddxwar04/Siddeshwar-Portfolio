@@ -1,5 +1,4 @@
 import { Reveal } from "@/components/Reveal";
-import { CenteredMarquee } from "@/components/CenteredMarquee";
 import { site } from "@/data/content";
 
 export function About() {
@@ -43,10 +42,6 @@ export function About() {
             </div>
           </Reveal>
         </div>
-      </div>
-
-      <div className="mt-20 border-t border-ink/10 py-6">
-        <CenteredMarquee items={site.about.traits} />
       </div>
     </section>
   );

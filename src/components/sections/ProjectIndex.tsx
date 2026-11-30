@@ -8,7 +8,7 @@ import type { Project } from "@/data/content";
 
 export function ProjectIndex({ projects }: { projects: Project[] }) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(projects[0]?.id ?? null);
   const containerRef = useRef<HTMLDivElement>(null);
   const previewY = useMotionValue(0);
   const springY = useSpring(previewY, { stiffness: 180, damping: 24, mass: 0.6 });
@@ -101,6 +101,9 @@ function ProjectItem({
       </button>
 
       <p className="mt-3 max-w-xl text-base leading-relaxed text-bg/60">{project.tagline}</p>
+      {!isOpen && (
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-bg/55">{project.outcome}</p>
+      )}
 
       {(project.liveHref || project.repoHref) && (
         <div className="mt-3 flex gap-6">

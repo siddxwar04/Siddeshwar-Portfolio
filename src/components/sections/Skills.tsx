@@ -23,7 +23,7 @@ export function Skills() {
                   {group.items.map((item) => (
                     <li
                       key={item}
-                      className="font-display text-xl font-medium tracking-tight text-ink lg:text-2xl"
+                      className="font-display text-lg font-medium tracking-tight text-ink lg:text-xl"
                     >
                       {item}
                     </li>
