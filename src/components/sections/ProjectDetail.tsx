@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import type { Project } from "@/data/content";
+import { DemoPlayer } from "@/components/sections/DemoPlayer";
 
 export function ProjectDetail({ project, panelId }: { project: Project; panelId: string }) {
   return (
@@ -15,6 +16,7 @@ export function ProjectDetail({ project, panelId }: { project: Project; panelId:
       className="overflow-hidden"
     >
       <div className="grid gap-8 border-t border-bg/15 py-8 sm:grid-cols-2">
+        {project.demo && <DemoPlayer demo={project.demo} title={project.title} />}
         {project.gallery && project.gallery.length > 0 && (
           <div className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
             {project.gallery.map((shot, i) => (
