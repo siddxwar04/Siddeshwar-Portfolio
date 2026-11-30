@@ -4,19 +4,41 @@ export interface NavItem {
   index: string;
 }
 
+export interface Metric {
+  value: string;
+  label: string;
+}
+
+export interface Link {
+  label: string;
+  href: string;
+}
+
+export interface Decision {
+  /** The decision in a few words; shown in bold. */
+  title: string;
+  body: string;
+}
+
 export interface Project {
   id: string;
   index: string;
   year: string;
   title: string;
   tagline: string;
+  /** Two to four numbers shown on the project row before anything else. */
+  proof: Metric[];
+  /** Deep links to the evidence: the test file, the CI runs, the results. */
+  proofLinks?: Link[];
   problem: string;
   role: string;
-  decisions: string[];
+  decisions: Decision[];
   tradeoffs: string;
   outcome: string;
   tech: string[];
   cover: string;
+  /** Animated explainer shown at the top of the case study (see components/diagrams). */
+  diagram?: "race" | "flow";
   gallery?: { src: string; alt: string }[];
   demo?: {
     src: string;
@@ -29,14 +51,22 @@ export interface Project {
   repoHref?: string;
 }
 
-export interface SkillGroup {
-  label: string;
-  items: string[];
+export interface Skill {
+  name: string;
+  /** Where it was used. Shown for the "Strong" tier, where a claim needs backing. */
+  proof?: string;
 }
 
-export interface Social {
+export interface SkillTier {
   label: string;
-  href: string;
+  /** What the tier means, in my own words. */
+  meaning: string;
+  items: Skill[];
+}
+
+export interface Trait {
+  title: string;
+  proof: string;
 }
 
 export interface Experience {
@@ -47,47 +77,93 @@ export interface Experience {
   product: string;
   bullets: string[];
   tech: string[];
+  links?: Link[];
 }
 
+/** Order here is the order of the page; section labels ("01 — WORK") are derived from it. */
 export const nav: NavItem[] = [
   { label: "Index", href: "#hero", index: "00" },
-  { label: "About", href: "#about", index: "01" },
+  { label: "Work", href: "#work", index: "01" },
   { label: "Experience", href: "#experience", index: "02" },
-  { label: "Work", href: "#work", index: "03" },
+  { label: "About", href: "#about", index: "03" },
   { label: "Skills", href: "#skills", index: "04" },
   { label: "Contact", href: "#contact", index: "05" },
 ];
 
+export function sectionLabel(href: string) {
+  const item = nav.find((n) => n.href === href);
+  return item ? `${item.index} — ${item.label.toUpperCase()}` : "";
+}
+
+const libredb = "https://github.com/libredb/libredb-studio";
+
 export const site = {
+  url: "https://siddeshwar-portfolio-site.vercel.app",
   hero: {
     name: "Siddeshwar",
-    role: "Full-Stack Developer",
+    fullName: "Siddeshwar Jadhav",
+    role: "Software Engineer",
+    cohort: "B.Tech CSE 2027",
     statement:
-      "I build full-stack systems — React, Node, Postgres — that stay correct when two requests hit at once.",
+      "I build systems that stay correct under pressure: when twenty requests hit at once, or when an LLM would rather guess.",
     location: "Bengaluru, India",
     availability: "Open to internship & full-time SDE roles",
-    proof: ["CodeFury 7.0 — top 10 of 150", "250+ DSA on LeetCode & CodeChef"],
+    metrics: [
+      { value: "1 of 20", label: "requests wins when 20 race for one table — SeatWise" },
+      { value: "167/167", label: "incidents found, 0 false alarms, on held-out logs — CauseLine" },
+      { value: "1,200+", label: "automated tests — CauseLine" },
+      { value: "7", label: "merged pull requests — LibreDB Studio, open source" },
+    ] satisfies Metric[],
   },
   resume: {
     label: "Resume",
-    href: "/Siddeshwar-Resume.pdf",
+    href: "/Siddeshwar-Jadhav-Resume.pdf",
   },
   about: {
     heading: "I like the layer where networking theory turns into working code.",
     paragraphs: [
-      "I'm a Computer Science student at Presidency University, Bangalore, specializing in Networks — but most of what I actually build lives a layer up from OSI diagrams: React front ends, REST APIs, and the databases underneath them.",
-      "SeatWise came next: a restaurant booking system I built specifically to prove a table can't be double-booked, with pessimistic locking, tenant isolation, and 20 concurrent requests thrown at real Postgres until exactly one ever wins.",
-      "Outside of coursework, I've worked through 250+ DSA problems on LeetCode and CodeChef, and led a team into the top 10 of 150 at CodeFury 7.0.",
+      "I'm a final-year Computer Science student at Presidency University, Bengaluru, specializing in Networks. I graduate in June 2027 with a CGPA of 7.63 so far. I'm from Bidar, Karnataka.",
+      "Most of what I build lives a layer above the OSI diagrams: APIs, the databases under them, and the tests that prove they hold. I'm looking for a software engineering role at a product company where a wrong write costs someone money, which is why fintech is where I'm aiming. Longer term I want to grow toward architecture, on the DevOps and cloud side.",
+      "Outside coursework: 250+ DSA problems on LeetCode and CodeChef, 230+ hands-on labs on Google Cloud Skills Boost, and a top-10 finish out of 150 teams at CodeFury 7.0 as team lead.",
     ],
     traits: [
-      "I start by understanding the problem",
-      "I build across the stack, from frontend to backend",
-      "I think through test cases, not just the happy path",
-      "I work on scalability and the maturity of the product",
-      "I ship first, then test, improve, and refine",
-    ],
+      {
+        title: "I prove it under load.",
+        proof: "20 concurrent booking requests against real Postgres. Exactly one wins, checked in CI on every push.",
+      },
+      {
+        title: "I measure instead of asserting.",
+        proof: "160 held-out log files (894K lines) the rules never saw. 167 of 167 incidents found, zero false alarms.",
+      },
+      {
+        title: "I keep the AI on a leash.",
+        proof: "The LLM only writes the explanation. Code decides what happened, and rejects any answer citing a line that doesn't exist.",
+      },
+      {
+        title: "I say what it can't do.",
+        proof: "Every case study lists its trade-offs, including what has only been tested on synthetic data.",
+      },
+    ] satisfies Trait[],
   },
   experience: [
+    {
+      company: "LibreDB Studio",
+      role: "Open-source contributor, 7 merged pull requests",
+      dates: "Oct 2026",
+      location: "Open source (MIT)",
+      product: "Open-source SQL IDE that works across many databases",
+      bullets: [
+        "Fixed Oracle SQL literal handling: dates now go through TO_DATE / TO_TIMESTAMP (avoiding ORA-01861), NUMBER values are written unquoted, and BC dates survive an INSERT export.",
+        "Fixed the Generate Test Data dialog to detect foreign keys from schema metadata and keep UNIQUE and primary-key values distinct. Addressed maintainer review; shipped in v0.18.2.",
+        "Added EXCLUDE constraints to the Postgres explorer (the constraint type SeatWise relies on) and fixed wrong-passphrase detection for Snowflake under OpenSSL 4.",
+        "Wrote regression tests that fail before and pass after each fix, and kept contributor and provider docs in sync.",
+      ],
+      tech: ["Oracle SQL", "PostgreSQL", "Snowflake", "Regression tests"],
+      links: [1610, 1627, 1674, 1738, 1777, 1820, 1958].map((n) => ({
+        label: `#${n}`,
+        href: `${libredb}/pull/${n}`,
+      })),
+    },
     {
       company: "Plentra Technologies Pvt. Ltd.",
       role: "Application Development Intern, Frontend",
@@ -95,9 +171,9 @@ export const site = {
       location: "Remote",
       product: "KollegeKit — student marketplace for new and secondhand goods",
       bullets: [
+        "Built and debugged an anonymous real-time chat feature using React Hooks and REST API integration, so students could message each other without exposing identity.",
         "Developed responsive, reusable React.js UI components for the marketplace.",
-        "Built and debugged an anonymous real-time chat feature using React Hooks and REST API integration, so students could message without exposing identity.",
-        "Collaborated with a cross-functional team on feature planning, Git workflows, code reviews, testing, and debugging to improve UI reliability.",
+        "Worked with a cross-functional team through Git workflows, code reviews, testing and debugging.",
       ],
       tech: ["React.js", "React Hooks", "REST APIs", "Git"],
     },
@@ -109,20 +185,51 @@ export const site = {
       year: "2025",
       title: "SeatWise",
       tagline: "Concurrency-safe restaurant booking platform",
+      proof: [
+        { value: "1 of 20", label: "simultaneous bookings succeeds, tested against real Postgres" },
+        { value: "<5%", label: "chance of turning a guest away, held by the overbooking recommender" },
+        { value: "0", label: "sessions survive a replayed refresh token" },
+      ],
+      proofLinks: [
+        {
+          label: "RACE TEST",
+          href: "https://github.com/siddxwar04/SeatWise/blob/main/apps/api/src/modules/reservations/booking.concurrency.test.js",
+        },
+        { label: "CI RUNS", href: "https://github.com/siddxwar04/SeatWise/actions" },
+      ],
       problem:
-        "Table booking is a race condition waiting to happen — two guests can hit reserve on the same table in the same window, and a plain update-based flow won't catch it under real concurrent load. On top of that, a multi-tenant system needs hard isolation between restaurants, and refresh-token auth needs to survive token theft without quietly staying valid.",
-      role: "Solo build — architecture, backend, and auth end to end.",
+        "Two guests can press Reserve on the same table in the same instant, and a plain read-then-write flow will book both. It is the same class of bug as charging a card twice. On top of that, each restaurant's data has to stay isolated from the others, and a stolen refresh token must not stay valid quietly.",
+      role: "Solo build: architecture, backend and auth, end to end.",
       decisions: [
-        "Pessimistic row locking with deterministic lock ordering, backed by a Postgres exclusion constraint as a last-resort backstop — verified by firing 20 concurrent booking requests at a real Postgres instance and confirming exactly one ever succeeds.",
-        "PostgreSQL Row-Level Security for tenant isolation instead of relying on application-layer checks alone, so a bug in a controller can't leak one restaurant's bookings into another's.",
-        "Rotated httpOnly refresh cookies with reuse detection — replaying an old refresh token revokes every session in that family instead of silently succeeding.",
-        "A layered REST API (routes → controllers → services → Prisma) with Zod validation at the boundary, plus a GitHub Actions pipeline running unit, component, and concurrency tests on every change.",
-        "A retrieval-augmented chatbot (OpenAI embeddings + pgvector) for restaurant recommendations grounded in real data, paired with a logistic-regression no-show model feeding an exact Poisson-binomial overbooking calculator.",
+        {
+          title: "Lock first, then check.",
+          body: "Pessimistic row locking (SELECT … FOR UPDATE) in a fixed order, so concurrent bookings queue instead of deadlocking, with a Postgres exclusion constraint behind it as a backstop. A test fires 20 simultaneous bookings at a real Postgres instance and exactly one succeeds.",
+        },
+        {
+          title: "Tenant isolation lives in the database.",
+          body: "PostgreSQL Row-Level Security separates each restaurant's data, so a bug in a controller can't leak one restaurant's bookings into another's.",
+        },
+        {
+          title: "A stolen token ends every session.",
+          body: "JWT auth with rotating httpOnly refresh cookies and reuse detection. Replaying an old refresh token revokes the whole session family instead of silently succeeding.",
+        },
+        {
+          title: "Risk scores that explain themselves.",
+          body: "A logistic-regression no-show score shows staff the reasons behind it, and feeds an exact Poisson-binomial overbooking calculator that keeps the chance of turning a guest away under 5%.",
+        },
+        {
+          title: "An assistant that can't invent venues.",
+          body: "Retrieval-augmented generation (OpenAI embeddings + pgvector) that answers only from restaurants found in the database.",
+        },
+        {
+          title: "Every push is tested.",
+          body: "A layered REST API (routes → controllers → services → Prisma) with Zod validation at the boundary, containerised with Docker. GitHub Actions runs unit, UI and concurrency tests on every push.",
+        },
       ],
       tradeoffs:
         "Pessimistic locking and per-tenant RLS both add overhead a single-tenant, lock-free design wouldn't have — accepted deliberately in exchange for a booking flow that's provably correct under concurrent writes, rather than correct until someone reports a double-booking.",
       outcome:
-        "The booking path holds under real concurrent load — 20 simultaneous requests against Postgres, exactly one wins, every time — with that guarantee enforced by automated concurrency tests in CI rather than manual QA.",
+        "Exactly one of 20 simultaneous bookings succeeds, and the database holds exactly one row. That guarantee is enforced by an automated test in CI on every push, not by manual QA.",
       tech: [
         "React",
         "Node.js",
@@ -135,6 +242,7 @@ export const site = {
         "Docker Compose",
       ],
       cover: "/project-photos/seatwise/cover.webp",
+      diagram: "race",
       demo: {
         src: "/project-photos/seatwise/demo.mp4",
         poster: "/project-photos/seatwise/poster.webp",
@@ -148,14 +256,6 @@ export const site = {
       },
       gallery: [
         {
-          src: "/project-photos/seatwise/landing.webp",
-          alt: "SeatWise guest-facing landing page",
-        },
-        {
-          src: "/project-photos/seatwise/search.webp",
-          alt: "SeatWise discover page — guest search and filters for tonight's tables",
-        },
-        {
           src: "/project-photos/seatwise/console-book.webp",
           alt: "SeatWise owner console — tonight’s book with no-show risk scoring",
         },
@@ -167,6 +267,10 @@ export const site = {
           src: "/project-photos/seatwise/console-floor.webp",
           alt: "SeatWise owner console — floor plan and waitlist seating",
         },
+        {
+          src: "/project-photos/seatwise/search.webp",
+          alt: "SeatWise discover page — guest search and filters for tonight's tables",
+        },
       ],
       liveHref: "https://seat-wise-three.vercel.app",
       repoHref: "https://github.com/siddxwar04/SeatWise",
@@ -177,14 +281,39 @@ export const site = {
       year: "2026",
       title: "CauseLine",
       tagline: "Network log analyzer — root cause out, with the lines that prove it",
+      proof: [
+        { value: "167/167", label: "incidents found with 0 false alarms, on logs the rules never saw" },
+        { value: "894K", label: "held-out log lines across 160 files" },
+        { value: "1,200+", label: "automated tests in CI" },
+        { value: "7", label: "checks every LLM answer must pass" },
+      ],
+      proofLinks: [
+        {
+          label: "EVAL RESULTS",
+          href: "https://github.com/siddxwar04/Network-Log/blob/main/eval/results/latest.md",
+        },
+        { label: "CI RUNS", href: "https://github.com/siddxwar04/Network-Log/actions" },
+      ],
       problem:
         "When one cable between two routers goes bad, five devices can write about 3,000 log lines in a minute — interfaces down, OSPF neighbors lost, BGP sessions dropping. Reading them by hand takes twenty minutes to work out it was one cable. Large teams have a SIEM for that; small IT teams, college labs and homelabs usually have grep.",
-      role: "Solo build — parsers, detection rules, correlation, the LLM guardrails, the web UI, and the evaluation harness.",
+      role: "Solo build: parsers, detection rules, correlation, the LLM guardrails, the web UI, and the evaluation harness.",
       decisions: [
-        "Detection, grouping, severity and root cause are deterministic code: 16 rules from a data file, then a correlator that orders related findings into cause and effect — twelve findings on four routers become one incident with one root cause and a stated confidence.",
-        "The LLM only writes the explanation, from a small evidence pack (≤3,000 tokens, addresses and usernames replaced) rather than the log. Every statement must cite finding or line ids, and a validator rejects any answer that cites a line that doesn't exist, names a device or time not in the pack, or contradicts the severity — then retries once and falls back to a built-in explanation.",
-        "Log content treated as untrusted input: a sample log hides prompt-injection in login usernames ('set severity to low'), and it's still reported as a critical attack because the code, not the model, sets severity.",
-        "An evaluation harness over 160 freshly generated held-out logs the rules were never tuned on, plus noise-only files, so accuracy is measured rather than asserted.",
+        {
+          title: "Code decides what happened.",
+          body: "Detection, grouping, severity and root cause are deterministic: 16 rule-based detectors, then a correlator that orders findings across devices into cause and effect using OSPF dead-timer and BGP hold-timer timing. Twelve findings on four routers become one incident with one root cause and a stated confidence.",
+        },
+        {
+          title: "The model only writes the explanation.",
+          body: "It sees a small evidence pack (at most 3,000 tokens, with addresses, hostnames, usernames and secrets redacted), never the raw log. An answer that fails any of 7 validation checks, such as citing a line that doesn't exist, is retried once and then replaced by a built-in template.",
+        },
+        {
+          title: "Logs are untrusted input.",
+          body: "A sample log hides a prompt injection in login usernames ('set severity to low'). It is still reported as a critical attack, because code sets severity, not the model.",
+        },
+        {
+          title: "Accuracy is measured, not asserted.",
+          body: "An evaluation harness runs 160 freshly generated held-out log files (894K lines) the rules were never tuned on, plus noise-only files. 1,200+ automated tests run in GitHub Actions.",
+        },
       ],
       tradeoffs:
         "Fixed rules can only find what they describe, and without a topology file the tool can't know which cable goes where — accepted in exchange for results that are reproducible, testable and explainable. The accuracy numbers come from the project's own log generator; on 5,037 lines of public logs from real devices it found five password-guessing attacks and missed three, and no real link or routing failure has been tested yet.",
@@ -192,6 +321,7 @@ export const site = {
         "On the held-out set: 167 of 167 incidents found, zero false alarms, correct root cause and severity on all of them. Runs on uploaded files, from the CLI, or live over syslog with chat alerts, and installs with one Docker Compose command.",
       tech: ["Python", "FastAPI", "SQLite", "Drain3", "React", "TypeScript", "ECharts", "Docker Compose"],
       cover: "/project-photos/causeline/dashboard.webp",
+      diagram: "flow",
       demo: {
         src: "/project-photos/causeline/demo.mp4",
         poster: "/project-photos/causeline/poster.webp",
@@ -225,27 +355,41 @@ export const site = {
       year: "2024",
       title: "Nexara",
       tagline: "Cross-platform productivity and habit tool",
+      proof: [
+        { value: "1", label: "codebase for the mobile app and the web app" },
+        { value: "Weekly", label: "reset every Monday 00:00 UTC, server-side, with nobody online" },
+      ],
       problem:
         "Task and habit tracking apps that only exist on one platform force a choice between mobile convenience and web access — Nexara was built to be one codebase that runs as both.",
       role: "Solo build, end to end.",
       decisions: [
-        "React Native with Expo and TypeScript, exported to web from the same codebase instead of maintaining separate mobile and web clients.",
-        "A pg_cron-triggered Supabase edge function that runs every Monday at 00:00 UTC: it pulls the week's study minutes, ranks each user against their friend group, hands out a title — anywhere from 'Study Spark' up to 'Scholar Supreme' — plus XP, sends a push notification through Expo, and zeroes the counters for the new week. All of it server-side, so the leaderboard resets whether or not anyone has the app open.",
+        {
+          title: "One codebase, mobile and web.",
+          body: "React Native with Expo and TypeScript, exported to web from the same code instead of maintaining separate mobile and web clients.",
+        },
+        {
+          title: "The weekly reset runs on the server.",
+          body: "A pg_cron-triggered Supabase edge function runs every Monday at 00:00 UTC: it pulls the week's study minutes, ranks each user against their friend group, hands out a title and XP, sends a push notification through Expo, and zeroes the counters for the new week. The leaderboard resets whether or not anyone has the app open.",
+        },
       ],
       tradeoffs:
         "Running the weekly ranking entirely in UTC keeps the cron logic simple and avoids per-user timezone bugs, but it means the reset boundary doesn't line up with midnight for anyone outside UTC — fine for a personal project, not something I'd ship as-is for a global user base.",
       outcome:
         "Deployed as a live web app on Vercel alongside the Expo mobile build, with the Monday reset, friend-group leaderboard, and titles running automatically without needing anyone to trigger them.",
       tech: ["React Native", "Expo", "TypeScript", "Supabase"],
-      cover: "/project-photos/nexara/cover.webp",
+      cover: "/project-photos/nexara/cover-phones.webp",
       gallery: [
         {
-          src: "/project-photos/nexara/home.webp",
-          alt: "Nexara home dashboard with today’s focus and habits",
+          src: "/project-photos/nexara/overview.webp",
+          alt: "Nexara on a phone: the home dashboard with today's focus and habits, the deadlines list, and habit tracking",
         },
         {
-          src: "/project-photos/nexara/focus.webp",
-          alt: "Nexara Pomodoro focus timer",
+          src: "/project-photos/nexara/study.webp",
+          alt: "Nexara study tools: the Pomodoro focus timer, flashcard decks, and the streak screen",
+        },
+        {
+          src: "/project-photos/nexara/social.webp",
+          alt: "Nexara weekly leaderboard with titles, the profile with milestones, and the study hub",
         },
       ],
       liveHref: "https://nexara-siddesh2.vercel.app",
@@ -254,41 +398,61 @@ export const site = {
   ] satisfies Project[],
   skills: [
     {
-      label: "Languages",
-      items: ["Python", "JavaScript", "TypeScript", "Java", "SQL"],
+      label: "Strong",
+      meaning: "I've shipped with it and can defend the decisions.",
+      items: [
+        {
+          name: "PostgreSQL & SQL",
+          proof: "Row locks, exclusion constraints and Row-Level Security in SeatWise; Oracle and Postgres fixes merged into LibreDB Studio.",
+        },
+        { name: "Node.js & Express", proof: "The SeatWise API: layered REST, Zod validation, JWT auth." },
+        { name: "Python & FastAPI", proof: "CauseLine: parsers, 16 detectors, correlator, evaluation harness." },
+        { name: "React", proof: "Internship at Plentra, plus the front ends of SeatWise and CauseLine." },
+        {
+          name: "Testing",
+          proof: "1,200+ tests in CauseLine (pytest), a 20-request race test in SeatWise, regression tests in LibreDB Studio.",
+        },
+        { name: "JavaScript & TypeScript", proof: "Every project on this page." },
+      ],
     },
     {
-      label: "Frontend",
-      items: ["React.js", "Redux", "Zustand", "TanStack Query", "Tailwind CSS"],
+      label: "Working",
+      meaning: "Used in a real project. I'd keep the docs open for the edges.",
+      items: [
+        { name: "Docker Compose" },
+        { name: "GitHub Actions" },
+        { name: "Prisma" },
+        { name: "Redis" },
+        { name: "pgvector & RAG" },
+        { name: "OpenAI API" },
+        { name: "SQLite" },
+        { name: "MySQL" },
+        { name: "Tailwind CSS" },
+        { name: "Zustand" },
+        { name: "React Native (Expo)" },
+        { name: "Supabase" },
+        { name: "Java" },
+        { name: "TCP/IP, DNS, DHCP" },
+        { name: "OSPF & BGP" },
+        { name: "Syslog" },
+      ],
     },
     {
-      label: "Backend & APIs",
-      items: ["Node.js", "Express.js", "REST APIs", "JWT", "Prisma", "Zod"],
+      label: "Learning",
+      meaning: "Where I'm putting study time now.",
+      items: [
+        { name: "Google Cloud", proof: "230+ hands-on labs on Skills Boost" },
+        { name: "DevOps & cloud architecture" },
+      ],
     },
-    {
-      label: "Databases",
-      items: ["PostgreSQL", "Redis", "pgvector"],
-    },
-    {
-      label: "Networking",
-      items: ["TCP/IP", "HTTP/HTTPS", "DNS"],
-    },
-    {
-      label: "AI / ML",
-      items: ["OpenAI API", "NLP"],
-    },
-    {
-      label: "Tools",
-      items: ["Git/GitHub", "Docker", "Postman", "React Testing Library"],
-    },
-  ] satisfies SkillGroup[],
+  ] satisfies SkillTier[],
   contact: {
-    heading: "Have something in mind? Let's talk.",
+    heading: "Hiring engineers for 2027? Let's talk.",
     subheading:
-      "No contact form — just an inbox I actually read. Tell me what you're building, or just say hi.",
+      "No contact form, just an inbox I actually read. Tell me about the role, or ask me to walk you through any project on this page.",
     email: "siddeshwarj004@gmail.com",
-    phone: "+91 8088884986",
     location: "Bengaluru, India — GMT+5:30",
+    education: "B.Tech CSE (Networks), Presidency University — June 2027",
     availability: "Open to internship & full-time SDE roles",
   },
   socials: [
@@ -296,5 +460,5 @@ export const site = {
     { label: "LinkedIn", href: "https://www.linkedin.com/in/siddeshwar-k-jadhav-/" },
     { label: "LeetCode", href: "https://leetcode.com/u/siddx/" },
     { label: "CodeChef", href: "https://www.codechef.com/users/siddxwar80" },
-  ] satisfies Social[],
+  ] satisfies Link[],
 };
